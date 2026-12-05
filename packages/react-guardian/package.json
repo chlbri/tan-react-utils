@@ -36,7 +36,9 @@
   "homepage": "https://github.com/chlbri/react-guardian#readme",
   "files": [
     "lib",
-    "package.json"
+    "package.json",
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "type": "module",
   "main": "lib/index.js",
