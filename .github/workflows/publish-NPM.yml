@@ -16,5 +16,4 @@ jobs:
         ${{ github.ref_name == 'beta' && 'beta' || github.ref_name == 'canary' &&
         'canary' || 'latest' }}
 
-      package: './packages/react-guardian'
-  
+      package: ./packages/react-guardian
