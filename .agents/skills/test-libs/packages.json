@@ -1,0 +1,6 @@
+{
+  "buildCommand": "vp run -r pack",
+  "packages": [
+    { "name": "@bemedev/react-guardian", "dir": "packages/react-guardian" }
+  ]
+}

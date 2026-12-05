@@ -1,0 +1,127 @@
+{
+  "name": "@bemedev/react-guardian",
+  "version": "0.1.1",
+  "description": "Headless TanStack Start guard that redirects visitors to the Bemedev connexion page.",
+  "keywords": [
+    "bemedev",
+    "guard",
+    "headless",
+    "react",
+    "redirect",
+    "tanstack-start"
+  ],
+  "author": {
+    "name": "chlbri",
+    "email": "bri_lvi@icloud.com",
+    "url": "https://bemedev.vercel.app"
+  },
+  "maintainers": [
+    {
+      "email": "bri_lvi@icloud.com",
+      "name": "chlbri",
+      "url": "https://bemedev.vercel.app"
+    }
+  ],
+  "contributors": [
+    {
+      "email": "bri_lvi@icloud.com",
+      "name": "chlbri",
+      "url": "https://bemedev.vercel.app"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chlbri/react-guardian"
+  },
+  "homepage": "https://github.com/chlbri/react-guardian#readme",
+  "files": [
+    "lib",
+    "package.json"
+  ],
+  "type": "module",
+  "main": "lib/index.js",
+  "module": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./index": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./browser": {
+      "types": "./lib/browser.d.ts",
+      "import": "./lib/browser.js"
+    },
+    "./connect": {
+      "types": "./lib/connect.d.ts",
+      "import": "./lib/connect.js"
+    },
+    "./constants": {
+      "types": "./lib/constants.d.ts",
+      "import": "./lib/constants.js"
+    },
+    "./crypto": {
+      "types": "./lib/crypto.d.ts",
+      "import": "./lib/crypto.js"
+    },
+    "./disconnect": {
+      "types": "./lib/disconnect.d.ts",
+      "import": "./lib/disconnect.js"
+    },
+    "./env": {
+      "types": "./lib/env.d.ts",
+      "import": "./lib/env.js"
+    },
+    "./guardian": {
+      "types": "./lib/guardian.d.ts",
+      "import": "./lib/guardian.js"
+    },
+    "./session": {
+      "types": "./lib/session.d.ts",
+      "import": "./lib/session.js"
+    },
+    "./verify": {
+      "types": "./lib/verify.d.ts",
+      "import": "./lib/verify.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "p-q": "pretty-quick",
+    "posttest": "vp fmt",
+    "pretest": "vp run pack",
+    "rm:lib": "vp dlx rimraf ./lib",
+    "publish:first": "vp run pretest && pnpm publish --access public --no-git-checks",
+    "test:coverage": "vp test run",
+    "test": "vp run test:coverage --no-coverage",
+    "test:only": "vp run test",
+    "test:watch": "vp test"
+  },
+  "peerDependencies": {
+    "@tanstack/react-router": "^1.170.0",
+    "@tanstack/react-start": "^1.170.0"
+  },
+  "devDependencies": {
+    "@bemedev/dev-utils": "catalog:",
+    "@size-limit/file": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "size-limit": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "size-limit": [
+    {
+      "path": "lib/**/*.js",
+      "limit": "20kb"
+    },
+    {
+      "path": "lib/**/*.d.ts",
+      "limit": "10kb"
+    }
+  ]
+}
