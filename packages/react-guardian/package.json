@@ -31,9 +31,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/chlbri/react-guardian"
+    "url": "git+https://github.com/chlbri/tan-react-utils.git",
+    "directory": "packages/react-guardian"
   },
-  "homepage": "https://github.com/chlbri/react-guardian#readme",
+  "homepage": "https://github.com/chlbri/tan-react-utils/tree/main/packages/react-guardian#readme",
   "files": [
     "lib",
     "package.json",
