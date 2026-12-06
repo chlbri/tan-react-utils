@@ -1,7 +1,7 @@
 import { resolvePath } from '@tanstack/react-router';
 
-import { CookieOptions } from './browser';
-import { CryptoOptions } from './crypto';
+import type { CookieOptions } from './browser';
+import type { CryptoOptions } from './crypto';
 
 /**
  * Options accepted by {@linkcode createGuardian} and the {@linkcode Guardian}

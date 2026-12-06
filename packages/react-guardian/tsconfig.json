@@ -1,9 +1,5 @@
 {
   "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "outDir": "./lib",
-    "rootDir": "./src",
-    "paths": { "#bemedev/*": ["./src/libs/bemedev/*"] }
-  },
+  "compilerOptions": { "outDir": "./lib", "rootDir": "./src" },
   "exclude": ["./vite.config.ts", "./vitest.config.ts"]
 }

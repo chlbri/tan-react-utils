@@ -224,6 +224,9 @@ The guardian exposes the following bound methods:
 | `setCode(code)`                           | Encrypts and stores a code.                                     |
 | `isConnected()`                           | Whether a code is stored.                                       |
 | `clearCode()`                             | Removes the stored code.                                        |
+| `useConnected()`                          | React hook returning whether a code is stored.                  |
+| `useCode()`                               | React hook returning the decrypted code, or `null`.             |
+| `useAllowed()`                            | React hook guarding the current route.                          |
 
 Options:
 
@@ -233,6 +236,42 @@ Options:
 - `disconnect` accepts `{ to?, from?, navigate? }`.
 - `navigate` defaults to `window.location.replace`.
 - A relative `to` is resolved against `from` with TanStack Router's `resolvePath`.
+
+### React hooks
+
+The guardian exposes three hooks for client components:
+
+```tsx
+const { useConnected, useCode, useAllowed } = createGuardian('/connexion');
+
+function Status() {
+  const connected = useConnected();
+  const code = useCode();
+
+  return <span>{connected ? code : 'disconnected'}</span>;
+}
+```
+
+`useAllowed` runs `guard()` on mount and replaces the current location with the
+connexion page when the visitor is not connected.
+
+### Types
+
+The package exports its configuration and helper types:
+
+- `CookieOptions`, `CryptoOptions` and `Codec` describe the storage and encryption
+  configuration.
+- `Guardian`, `GuardianOptions` and `GuardianStorage` describe the factory result and
+  its configuration.
+- `ConnectOptions`, `DisconnectOptions`, `PathOptions`, `GuardOptions` and
+  `GuardFunction` describe the method arguments.
+- `Paths` is the union of absolute routes registered in the consumer application.
+
+```ts
+import type { Guardian, Paths } from '@bemedev/react-guardian';
+import type { CookieOptions } from '@bemedev/react-guardian/browser';
+import type { Codec } from '@bemedev/react-guardian/crypto';
+```
 
 <br/>
 
@@ -247,7 +286,8 @@ import { readEnv } from '@bemedev/react-guardian/env';
 ```
 
 The available subpaths are `browser`, `constants`, `crypto`, `env`, `guardian`,
-`session` and `verify`.
+`session`, `types` and `verify`. The `types` subpath only exposes TypeScript
+declarations.
 
 <br/>
 

@@ -1,5 +1,4 @@
 import { isRedirect, redirect, resolvePath } from '@tanstack/react-router';
-import {} from '@tanstack/react-start';
 import { useEffect, useState } from 'react';
 
 import {
@@ -171,12 +170,13 @@ class Guardian<T extends Paths = '/'> {
   readonly cookieOptions: CookieOptions;
 
   /** Underlying encrypted code store. */
-  readonly #store: CodeStore;
+  private readonly __store: CodeStore;
 
   /** Resolved codecs used by the seamless connection. */
-  readonly #codec: Codec;
+  private readonly __codec: Codec;
 
-  #isConnected: boolean;
+  /** Whether the last performed guard or connection succeeded. */
+  private __isConnected: boolean;
 
   /**
    * Creates a guardian.
@@ -193,9 +193,9 @@ class Guardian<T extends Paths = '/'> {
     this.redirectTo = redirectTo;
     this.method = hasCookieOptions(options) ? 'cookie' : 'session';
     this.cookieOptions = options;
-    this.#codec = getCodec(crypto);
-    this.#store = createCodeStore(this.method, this.cookieOptions, crypto);
-    this.#isConnected = false;
+    this.__codec = getCodec(crypto);
+    this.__store = createCodeStore(this.method, this.cookieOptions, crypto);
+    this.__isConnected = false;
   }
 
   /**
@@ -221,7 +221,7 @@ class Guardian<T extends Paths = '/'> {
     target?: Paths | { from?: string; to: string },
   ): Promise<void> => {
     if (typeof window === 'undefined') {
-      this.#isConnected = false;
+      this.__isConnected = false;
       return;
     }
 
@@ -229,7 +229,7 @@ class Guardian<T extends Paths = '/'> {
     const valid = !!code && (await verifyCode({ data: code }));
 
     if (valid) {
-      this.#isConnected = true;
+      this.__isConnected = true;
       return;
     }
 
@@ -275,19 +275,19 @@ class Guardian<T extends Paths = '/'> {
       const encrypted = readUrlCode();
 
       if (encrypted) {
-        code = await this.#codec.decrypt(encrypted);
-        if (!code) return (this.#isConnected = false);
+        code = await this.__codec.decrypt(encrypted);
+        if (!code) return (this.__isConnected = false);
       }
     }
 
     const valid = await verifyCode({ data: code ?? '' });
-    if (!valid) return (this.#isConnected = false);
+    if (!valid) return (this.__isConnected = false);
 
     await this.setCode(code || OPEN_CODE);
     const target = resolveTarget(options) ?? readUrlRedirect() ?? DEFAULT_REDIRECT;
     const navigate = options.navigate ?? defaultNavigate;
     navigate(target);
-    return (this.#isConnected = true);
+    return (this.__isConnected = true);
   };
 
   /**
@@ -338,14 +338,14 @@ class Guardian<T extends Paths = '/'> {
    *
    * @returns The decrypted code, or `null` when no valid code is stored.
    */
-  getCode = async (): Promise<string | null> => this.#store.read();
+  getCode = async (): Promise<string | null> => this.__store.read();
 
   /**
    * Encrypts and stores an access code.
    *
    * @param code - Code to persist.
    */
-  setCode = async (code: string): Promise<void> => this.#store.write(code);
+  setCode = async (code: string): Promise<void> => this.__store.write(code);
 
   /**
    * Tells whether an access code is currently stored.
@@ -356,15 +356,23 @@ class Guardian<T extends Paths = '/'> {
    * @returns `true` when a code is stored, `false` otherwise.
    */
   isConnected = async (): Promise<boolean> => {
-    return (this.#isConnected = (await this.getCode()) !== null);
+    return (this.__isConnected = (await this.getCode()) !== null);
   };
 
   /**
    * Removes the stored access code.
    */
-  clearCode = (): void => this.#store.remove();
+  clearCode = (): void => this.__store.remove();
 
-  useConnected = () => {
+  /**
+   * React hook returning whether an access code is currently stored.
+   *
+   * The value is refreshed whenever {@linkcode isConnected} updates the internal
+   * connection state.
+   *
+   * @returns `true` when a code is stored, `false` otherwise.
+   */
+  useConnected = (): boolean => {
     const [connected, setConnected] = useState<boolean>(false);
 
     useEffect(() => {
@@ -377,12 +385,17 @@ class Guardian<T extends Paths = '/'> {
       return () => {
         active = false;
       };
-    }, [this.#isConnected]);
+    }, [this.__isConnected]);
 
     return connected;
   };
 
-  useCode = () => {
+  /**
+   * React hook returning the decrypted access code.
+   *
+   * @returns The decrypted code, or `null` when no valid code is stored.
+   */
+  useCode = (): string | null => {
     const [code, setCode] = useState<string | null>(null);
 
     useEffect(() => {
@@ -395,12 +408,20 @@ class Guardian<T extends Paths = '/'> {
       return () => {
         active = false;
       };
-    }, [this.#isConnected]);
+    }, [this.__isConnected]);
 
     return code;
   };
 
-  useAllowed = () => {
+  /**
+   * React hook guarding the current route.
+   *
+   * Delegates to {@linkcode guard} on mount. A successful guard lets the page render,
+   * while a redirect is applied with `window.location.replace`.
+   *
+   * @returns `true` when the visitor is allowed to see the page.
+   */
+  useAllowed = (): boolean => {
     const [allowed, setAllowed] = useState(false);
 
     useEffect(() => {
@@ -421,7 +442,7 @@ class Guardian<T extends Paths = '/'> {
       return () => {
         active = false;
       };
-    }, [this.#isConnected]);
+    }, [this.__isConnected]);
 
     return allowed;
   };

@@ -3,6 +3,33 @@
 <details>
 <summary>
 
+## **[0.2.0] - 06/12/2026** => _01:37_
+
+</summary>
+
+- ⚠️ Replace the `reactGuardian`, `connect`, `disconnect` and session helper exports
+  with the `createGuardian` factory
+- ✨ Add a `document.cookie` storage backend with support for every cookie attribute
+- ✨ Add custom `encrypt` / `decrypt` codecs, with AES-GCM as the default
+  implementation
+- ✨ Add the `useConnected`, `useCode` and `useAllowed` React hooks
+- ✨ Resolve relative targets with the `from` / `to` path options and the `Paths`
+  type generated from the registered TanStack Router
+- 🔌 Publish a type-only `./types` subpath and drop the `./connect`, `./disconnect`
+  and `./index` subpaths
+- 📦 Declare `react` as a peer dependency
+- 📦 Add the `valibot` dependency
+- 📝 Complete the JSDoc of the public API and rewrite the README
+- 🧪 Split the tests and cover the cookie backend, the codecs and the React hooks
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[0.1.1] - 04/12/2026** => _21:30_
 
 </summary>

@@ -26,6 +26,8 @@ export type Cast<T, U> = T extends U ? T : U;
  *
  * Falls back to `string` when the consumer has not registered a router or has
  * disabled route types.
+ *
+ * @template TFrom - Route the absolute paths are resolved from, defaults to `/`.
  */
 export type Paths<TFrom extends AbsoluteToPath<RegisteredRouter, '/'> = '/'> =
   TFrom extends string ? AbsoluteToPath<RegisteredRouter, TFrom> : string;

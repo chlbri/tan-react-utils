@@ -10,6 +10,7 @@ export default defineConfig({
       'src/env.ts',
       'src/guardian.ts',
       'src/session.ts',
+      'src/types.ts',
       'src/verify.ts',
     ],
     format: ['esm'],
