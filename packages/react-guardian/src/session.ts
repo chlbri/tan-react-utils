@@ -1,58 +1,136 @@
-import { getSessionStorage } from './browser';
-import { SESSION_KEY } from './constants';
-import { decryptCode, encryptCode } from './crypto';
+import {
+  type CookieOptions,
+  getSessionStorage,
+  readCookie,
+  removeCookie,
+  writeCookie,
+} from './browser';
+import { COOKIE_KEY, SESSION_KEY } from './constants';
+import { type CryptoOptions, getCodec } from './crypto';
 
 /**
- * Returns the access code stored in `sessionStorage`.
+ * Storage backend used to persist the access code.
  *
- * The stored value is AES-GCM encrypted; it is decrypted before being returned.
- *
- * @returns The decrypted code, or `null` when the visitor is not connected, session
- *   storage is not available, or the stored value cannot be decrypted.
+ * - `session` stores the encrypted code in `sessionStorage`.
+ * - `cookie` stores the encrypted code in `document.cookie`.
  */
-export async function getCode(): Promise<string | null> {
-  const storage = getSessionStorage();
-  const stored = storage?.getItem(SESSION_KEY);
+export type GuardianStorage = 'session' | 'cookie';
 
-  if (!stored) return null;
+/**
+ * Low-level access code store shared by every guardian method.
+ */
+export type CodeStore = {
+  /** Reads and decrypts the stored code. */
+  read: () => Promise<string | null>;
 
-  const code = await decryptCode(stored);
+  /** Encrypts and persists a code. */
+  write: (code: string) => Promise<void>;
 
-  if (code === null) storage?.removeItem(SESSION_KEY);
+  /** Removes the stored code. */
+  remove: () => void;
+};
 
-  return code;
+/**
+ * Creates a store backed by `sessionStorage`.
+ *
+ * @param options - Custom encrypt and decrypt codecs.
+ *
+ * @returns The session storage code store.
+ */
+function createSessionStore(options?: CryptoOptions): CodeStore {
+  const { decrypt, encrypt } = getCodec(options);
+
+  return {
+    async read() {
+      const storage = getSessionStorage();
+      const stored = storage?.getItem(SESSION_KEY);
+
+      if (!stored) return null;
+
+      const code = await decrypt(stored);
+
+      if (code === null) storage?.removeItem(SESSION_KEY);
+
+      return code;
+    },
+
+    async write(code) {
+      const storage = getSessionStorage();
+
+      if (!storage) return;
+
+      storage.setItem(SESSION_KEY, await encrypt(code));
+    },
+
+    remove() {
+      getSessionStorage()?.removeItem(SESSION_KEY);
+    },
+  };
 }
 
 /**
- * Tells whether an access code is stored in `sessionStorage`.
+ * Creates a store backed by `document.cookie`.
  *
- * This is a client-side check. It does not verify the code on the server; use
- * `reactGuardian` for the full verification.
+ * @param options - Cookie attributes and value codecs.
+ * @param crypto - Custom encrypt and decrypt codecs.
  *
- * @returns `true` when a code is stored, `false` otherwise.
+ * @returns The cookie code store.
  */
-export async function isConnected(): Promise<boolean> {
-  return (await getCode()) !== null;
+function createCookieStore(
+  options: CookieOptions = {},
+  crypto?: CryptoOptions,
+): CodeStore {
+  const encode = options.encode ?? encodeURIComponent;
+  const decode = options.decode ?? decodeURIComponent;
+  const { decrypt, encrypt } = getCodec(crypto);
+
+  return {
+    async read() {
+      const stored = readCookie(COOKIE_KEY);
+
+      if (stored === undefined) return null;
+
+      let decoded: string;
+
+      try {
+        decoded = decode(stored);
+      } catch {
+        removeCookie(COOKIE_KEY, options);
+        return null;
+      }
+
+      const code = await decrypt(decoded);
+
+      if (code === null) removeCookie(COOKIE_KEY, options);
+
+      return code;
+    },
+
+    async write(code) {
+      writeCookie(COOKIE_KEY, encode(await encrypt(code)), options);
+    },
+
+    remove() {
+      removeCookie(COOKIE_KEY, options);
+    },
+  };
 }
 
 /**
- * Stores an access code in `sessionStorage`.
+ * Creates the code store matching the requested storage backend.
  *
- * The code is encrypted with AES-GCM before being persisted.
+ * @param method - Storage backend to use.
+ * @param options - Cookie attributes, only used by the `cookie` backend.
+ * @param crypto - Custom encrypt and decrypt codecs.
  *
- * @param code - Code to persist for the current browser session.
+ * @returns The code store.
  */
-export async function setCode(code: string): Promise<void> {
-  const storage = getSessionStorage();
+export function createCodeStore(
+  method: GuardianStorage,
+  options: CookieOptions = {},
+  crypto?: CryptoOptions,
+): CodeStore {
+  if (method === 'cookie') return createCookieStore(options, crypto);
 
-  if (!storage) return;
-
-  storage.setItem(SESSION_KEY, await encryptCode(code));
-}
-
-/**
- * Removes the access code from `sessionStorage`.
- */
-export function clearCode(): void {
-  getSessionStorage()?.removeItem(SESSION_KEY);
+  return createSessionStore(crypto);
 }

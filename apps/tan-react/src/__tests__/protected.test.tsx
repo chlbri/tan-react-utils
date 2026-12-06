@@ -1,4 +1,4 @@
-import { setCode } from '@bemedev/react-guardian';
+import { createGuardian } from '@bemedev/react-guardian';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/test';
 
 import { ENV_NAME, SECRET, renderApp, resetApp } from './test-utils';
@@ -20,7 +20,7 @@ describe('protected routes', () => {
 
   test('render the dashboard with a session', async () => {
     vi.stubEnv(ENV_NAME, SECRET);
-    await setCode(SECRET);
+    await createGuardian('/connexion').setCode(SECRET);
 
     const { findByRole, findByText } = renderApp('/dashboard');
 
@@ -30,7 +30,7 @@ describe('protected routes', () => {
 
   test('render the home page with its demos', async () => {
     vi.stubEnv(ENV_NAME, SECRET);
-    await setCode(SECRET);
+    await createGuardian('/connexion').setCode(SECRET);
 
     const { findByRole, findByText } = renderApp('/');
 
@@ -43,7 +43,7 @@ describe('protected routes', () => {
 
   test('render the profile page', async () => {
     vi.stubEnv(ENV_NAME, SECRET);
-    await setCode(SECRET);
+    await createGuardian('/connexion').setCode(SECRET);
 
     const { findByRole, findByText } = renderApp('/profile');
 
@@ -53,7 +53,7 @@ describe('protected routes', () => {
 
   test('render the settings page', async () => {
     vi.stubEnv(ENV_NAME, SECRET);
-    await setCode(SECRET);
+    await createGuardian('/connexion').setCode(SECRET);
 
     const { findByRole, findByText } = renderApp('/settings');
 

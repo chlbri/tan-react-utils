@@ -5,10 +5,8 @@ export default defineConfig({
     entry: [
       'src/index.ts',
       'src/browser.ts',
-      'src/connect.ts',
       'src/constants.ts',
       'src/crypto.ts',
-      'src/disconnect.ts',
       'src/env.ts',
       'src/guardian.ts',
       'src/session.ts',

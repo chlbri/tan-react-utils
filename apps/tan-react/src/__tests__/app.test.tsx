@@ -1,4 +1,4 @@
-import { setCode } from '@bemedev/react-guardian';
+import { createGuardian } from '@bemedev/react-guardian';
 import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test';
 
 import { SECRET, renderApp, resetApp } from './test-utils';
@@ -36,7 +36,7 @@ describe('public pages', () => {
   });
 
   test('show a connected session badge with a session', async () => {
-    await setCode(SECRET);
+    await createGuardian('/connexion').setCode(SECRET);
     const { findByText } = renderApp('/about');
 
     expect(await findByText('Connected')).toBeDefined();

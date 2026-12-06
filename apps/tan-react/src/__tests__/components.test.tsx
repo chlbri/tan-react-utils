@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vite-plus/test';
 
-import { DebouncedSearch } from './components/DebouncedSearch';
-import { MachineCounter } from './components/MachineCounter';
+import { DebouncedSearch } from '../components/DebouncedSearch';
+import { MachineCounter } from '../components/MachineCounter';
 
 afterEach(() => {
   vi.restoreAllMocks();

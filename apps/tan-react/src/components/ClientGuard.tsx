@@ -1,15 +1,13 @@
-import { reactGuardian } from '@bemedev/react-guardian';
 import { isRedirect } from '@tanstack/react-router';
 import type { FC, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
+
+import { guard } from '../services/guardian';
 
 /**
  * Props accepted by {@linkcode ClientGuard}.
  */
 type ClientGuardProps = {
-  /** Connexion page opened when the session is invalid. */
-  to: string;
-
   /** Protected content rendered after the session is verified. */
   children: ReactNode;
 };
@@ -19,20 +17,17 @@ type ClientGuardProps = {
  * page load. `beforeLoad` still handles client-side navigation.
  *
  * @param props - Component props.
- * @param props.to - Connexion page opened when the session is invalid.
  * @param props.children - Content rendered once the session is verified.
  *
  * @returns The protected children, or a loading hint while the session is checked.
- *
- * @see {@linkcode reactGuardian}
  */
-export const ClientGuard: FC<ClientGuardProps> = ({ to, children }) => {
+export const ClientGuard: FC<ClientGuardProps> = ({ children }) => {
   const [allowed, setAllowed] = useState(false);
 
   useEffect(() => {
     let active = true;
 
-    reactGuardian(to)
+    guard()
       .then(() => {
         if (active) setAllowed(true);
       })
@@ -47,9 +42,9 @@ export const ClientGuard: FC<ClientGuardProps> = ({ to, children }) => {
     return () => {
       active = false;
     };
-  }, [to]);
+  }, []);
 
   if (!allowed) return <p className='hint'>Checking your session…</p>;
 
-  return <>{children}</>;
+  return children;
 };

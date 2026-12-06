@@ -1,5 +1,31 @@
 import { ENCRYPTION_ALGORITHM, ENCRYPTION_SECRET, IV_LENGTH } from './constants';
 
+/**
+ * Custom codecs used to protect the access code.
+ *
+ * `encrypt` and `decrypt` are strongly related and must be provided together. When
+ * no codec is supplied, the AES-GCM implementation provided by
+ * {@linkcode encryptCode} and {@linkcode decryptCode} is used.
+ */
+export type CryptoOptions = {
+  /** Encrypts a code before it is persisted. */
+  encrypt: (code: string) => string | Promise<string>;
+
+  /** Decrypts a persisted code. */
+  decrypt: (value: string) => string | null | Promise<string | null>;
+};
+
+/**
+ * Codecs with every option resolved to a concrete implementation.
+ */
+export type Codec = {
+  /** Encrypts a code before it is persisted. */
+  encrypt: (code: string) => Promise<string>;
+
+  /** Decrypts a persisted code. */
+  decrypt: (value: string) => Promise<string | null>;
+};
+
 /** Cached AES-GCM key derived from {@linkcode ENCRYPTION_SECRET}. */
 let encryptionKey: Promise<CryptoKey> | undefined;
 
@@ -119,4 +145,22 @@ export async function decryptCode(value: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Fills the custom codecs with the default AES-GCM implementation.
+ *
+ * @param options - Custom codecs, or `undefined` to use the default implementation.
+ *
+ * @returns Codecs returning promises, even when the custom implementations are
+ *   synchronous.
+ */
+export function getCodec(options?: CryptoOptions): Codec {
+  const encrypt = options?.encrypt ?? encryptCode;
+  const decrypt = options?.decrypt ?? decryptCode;
+
+  return {
+    encrypt: async code => encrypt(code),
+    decrypt: async value => decrypt(value),
+  };
 }

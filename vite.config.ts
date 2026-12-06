@@ -241,6 +241,7 @@ export default defineConfig({
 
     coverage: {
       enabled: true,
+      allowExternal: true,
       reportsDirectory: '.coverage',
       provider: 'v8',
       exclude: [
@@ -259,6 +260,11 @@ export default defineConfig({
         '**/fixture.ts',
         '**/*.fixture.ts',
         '**/test.ts',
+        '**/*.test.ts',
+        '**/*.test.tsx',
+        '**/__tests__/**',
+        '**/setup.ts',
+        '**/test-utils.ts',
         '**/src/core/helpers/**',
         '**/vitest.setup.ts',
         '**/lib/_virtual/**',

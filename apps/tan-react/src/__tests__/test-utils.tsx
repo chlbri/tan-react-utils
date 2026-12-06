@@ -6,7 +6,7 @@ import {
 import { cleanup, render } from '@testing-library/react';
 import { vi } from 'vite-plus/test';
 
-import { routeTree } from './routeTree.gen';
+import { routeTree } from '../routeTree.gen';
 
 /** Name of the `.env` variable holding the expected access code. */
 export const ENV_NAME = 'BEMEDEV_CODE_ENV';
@@ -46,5 +46,11 @@ export function resetApp(): void {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   window.sessionStorage.clear();
+
+  for (const part of document.cookie.split(';')) {
+    const name = part.split('=')[0].trim();
+    if (name) document.cookie = `${name}=; Max-Age=0; Path=/`;
+  }
+
   window.history.replaceState({}, '', '/');
 }

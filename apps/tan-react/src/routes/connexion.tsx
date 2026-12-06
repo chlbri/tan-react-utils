@@ -1,131 +1,170 @@
-import { connect } from '@bemedev/react-guardian';
-import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { interpret, sleep } from '@bemedev/app';
+import { useService } from '@bemedev/app-reactjs';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+import { useEffect } from 'react';
 
-/**
- * Search parameters accepted by the connexion page.
- */
-type ConnexionSearch = {
-  /** Seamless access code read from the `code` query parameter. */
-  code?: string;
+import { connectWithPassword, isConnected } from '../services/guardian';
+import machine from './-connexion.fsm';
 
-  /** Page opened after a successful connection. */
-  redirect?: string;
-};
+const service = interpret(machine, { context: {} });
 
 /**
  * Public connexion route supporting password and seamless connections.
  */
 export const Route = createFileRoute('/connexion')({
-  validateSearch: (search: Record<string, unknown>): ConnexionSearch => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { code?: string; redirect?: string } => ({
     code: typeof search.code === 'string' ? search.code : undefined,
     redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
   }),
-  component: Connexion,
-});
 
-/**
- * Connexion form and seamless connection handler.
- *
- * @returns The connexion page.
- *
- * @see {@linkcode connect}
- */
-function Connexion() {
-  const { code, redirect } = Route.useSearch();
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  beforeLoad: async () => {
+    const connected = await isConnected();
+    if (connected) throw redirect({ to: '/dashboard' });
+  },
 
-  useEffect(() => {
-    if (!code) return;
+  component: () => {
+    const _navigate = Route.useNavigate();
+    const navigate = (to: string) => _navigate({ to, replace: true });
 
-    let active = true;
+    service.addOptions(({ assign }) => ({
+      actions: {
+        connect: assign(
+          'error',
+          {
+            CONNECT: async ({ payload }) => {
+              await sleep(2_000);
+              const connected = await connectWithPassword(payload, {
+                navigate,
+                to: '/dashboard',
+              });
 
-    connect.seamless().then(connected => {
-      if (active && !connected) {
-        setError('This seamless code is invalid.');
-      }
-    });
+              if (!connected) return 'Invalid code. Use beme.dev for this demo.';
+            },
+          },
+          {
+            catch: () =>
+              assign('error', () => 'Invalid code. Use beme.dev for this demo.'),
+          },
+        ),
+      },
+    }));
 
-    return () => {
-      active = false;
-    };
-  }, [code]);
+    useEffect(() => {
+      service.start();
+      return service.stop;
+    }, []);
 
-  return (
-    <>
-      <h1>Connexion</h1>
-      <p>
-        This page is public. Protected pages call{' '}
-        <code>reactGuardian('/connexion')</code> and send you here when the session
-        is missing or invalid.
-      </p>
+    const { Wrapper } = useService(service);
 
-      {redirect ? (
+    return (
+      <>
+        <h1>Connexion</h1>
         <p>
-          After connecting you will be redirected to <code>{redirect}</code>.
+          This page is public. Protected pages call{' '}
+          <code>createGuardian('/connexion')</code> and send you here when the
+          session is missing or invalid.
         </p>
-      ) : null}
+        <Wrapper
+          hook={() => {
+            const { redirect } = Route.useSearch();
+            return redirect;
+          }}
+        >
+          {(_, redirect) =>
+            redirect && (
+              <p>
+                After connecting you will be redirected to <code>{redirect}</code>.
+              </p>
+            )
+          }
+        </Wrapper>
+        <Wrapper
+          hook={() => {
+            const { code } = Route.useSearch();
+            return code;
+          }}
+        >
+          {(_, code) =>
+            code ? (
+              <section>
+                <h2>Seamless connection</h2>
+                <p>
+                  A <code>code</code> query parameter was detected. Verifying it on
+                  the server…
+                </p>
+                <Wrapper selector={s => s.context.error}>
+                  {error => {
+                    return !!error && <p className='error'>{error}</p>;
+                  }}
+                </Wrapper>
+              </section>
+            ) : (
+              <section>
+                <h2>Connect with a password</h2>
 
-      {code ? (
+                <form
+                  className='form flex flex-col space-y-4'
+                  onSubmit={async event => {
+                    event.preventDefault();
+
+                    const payload = String(
+                      new FormData(event.currentTarget).get('password') ?? '',
+                    );
+
+                    service.send({ type: 'CONNECT', payload });
+                  }}
+                >
+                  <label htmlFor='password'>Access code</label>
+                  <input
+                    id='password'
+                    name='password'
+                    type='password'
+                    placeholder='beme.dev'
+                    autoComplete='current-password'
+                    onInput={() => service.send('RESET')}
+                    required
+                  />
+
+                  <Wrapper selector={s => !!s.context.pending}>
+                    {pending => (
+                      <div className='flex h-24 flex-col space-y-3'>
+                        <button
+                          type='submit'
+                          disabled={pending}
+                          className='text-white'
+                        >
+                          {pending ? 'Verifying…' : 'Connect'}
+                        </button>
+                        <Wrapper selector={s => s.context.error}>
+                          {error => {
+                            return !!error && <p className='error'>{error}</p>;
+                          }}
+                        </Wrapper>
+                      </div>
+                    )}
+                  </Wrapper>
+                </form>
+                <p className='hint mt-1.5'>
+                  Demo code: <code className='italic'>beme.dev</code>
+                </p>
+              </section>
+            )
+          }
+        </Wrapper>
+
         <section>
-          <h2>Seamless connection</h2>
+          <h2>Seamless redirect</h2>
           <p>
-            A <code>code</code> query parameter was detected. Verifying it on the
-            server…
+            The same page accepts a <code>code</code> query parameter, so a central
+            connexion page can send visitors back without a password prompt:
           </p>
-          {error ? <p className='error'>{error}</p> : null}
-        </section>
-      ) : (
-        <section>
-          <h2>Connect with a password</h2>
-          <form
-            className='form'
-            onSubmit={async event => {
-              event.preventDefault();
-              setPending(true);
-              setError(null);
-
-              const connected = await connect.withPassword(password);
-
-              if (!connected) {
-                setError('Invalid code. Use beme.dev for this demo.');
-                setPending(false);
-              }
-            }}
-          >
-            <label htmlFor='password'>Access code</label>
-            <input
-              id='password'
-              type='password'
-              value={password}
-              onChange={event => setPassword(event.target.value)}
-              placeholder='beme.dev'
-              autoComplete='current-password'
-              required
-            />
-            <button type='submit' disabled={pending}>
-              {pending ? 'Verifying…' : 'Connect'}
-            </button>
-            {error ? <p className='error'>{error}</p> : null}
-          </form>
-          <p className='hint'>
-            Demo code: <code>beme.dev</code>
+          <p>
+            <code>/connexion?code=beme.dev&amp;redirect=/dashboard</code>
           </p>
         </section>
-      )}
-
-      <section>
-        <h2>Seamless redirect</h2>
-        <p>
-          The same page accepts a <code>code</code> query parameter, so a central
-          connexion page can send visitors back without a password prompt:
-        </p>
-        <p>
-          <code>/connexion?code=beme.dev&amp;redirect=/dashboard</code>
-        </p>
-      </section>
-    </>
-  );
-}
+      </>
+    );
+  },
+});

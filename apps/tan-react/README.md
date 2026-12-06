@@ -24,9 +24,9 @@ The access code lives in `.env`:
 BEMEDEV_CODE_ENV=beme.dev
 ```
 
-The protected layout calls `reactGuardian('/connexion')`. The guard decrypts the
-AES-GCM code stored in `sessionStorage` and verifies it on the server against
-`BEMEDEV_CODE_ENV`.
+The protected layout creates a guardian with `createGuardian('/connexion')` and calls
+its `guard` method. The guard decrypts the AES-GCM code stored in `sessionStorage`
+and verifies it on the server against `BEMEDEV_CODE_ENV`.
 
 ## Pages
 

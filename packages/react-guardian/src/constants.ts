@@ -4,6 +4,9 @@ export const CODE_ENV = 'BEMEDEV_CODE_ENV';
 /** Key used to persist the access code in `sessionStorage`. */
 export const SESSION_KEY = 'bemedev:react-guardian:code';
 
+/** Key used to persist the access code in `document.cookie`. */
+export const COOKIE_KEY = 'bemedev_react_guardian_code';
+
 /** Query parameter carrying the code during a seamless connection. */
 export const CODE_PARAM = 'code';
 

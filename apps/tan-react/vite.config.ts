@@ -31,6 +31,7 @@ export default defineConfig(({ mode }) => {
       setupFiles: ['./src/setup.ts'],
       env: { NODE_ENV: 'test' },
       globals: true,
+      exclude: ['**/*.test.ts'],
     },
   };
 });

@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/react-guardian",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Headless TanStack Start guard that redirects visitors to the Bemedev connexion page.",
   "keywords": [
     "bemedev",
@@ -50,17 +50,9 @@
       "types": "./lib/index.d.ts",
       "import": "./lib/index.js"
     },
-    "./index": {
-      "types": "./lib/index.d.ts",
-      "import": "./lib/index.js"
-    },
     "./browser": {
       "types": "./lib/browser.d.ts",
       "import": "./lib/browser.js"
-    },
-    "./connect": {
-      "types": "./lib/connect.d.ts",
-      "import": "./lib/connect.js"
     },
     "./constants": {
       "types": "./lib/constants.d.ts",
@@ -69,10 +61,6 @@
     "./crypto": {
       "types": "./lib/crypto.d.ts",
       "import": "./lib/crypto.js"
-    },
-    "./disconnect": {
-      "types": "./lib/disconnect.d.ts",
-      "import": "./lib/disconnect.js"
     },
     "./env": {
       "types": "./lib/env.d.ts",
@@ -85,6 +73,9 @@
     "./session": {
       "types": "./lib/session.d.ts",
       "import": "./lib/session.js"
+    },
+    "./types": {
+      "types": "./lib/types.d.ts"
     },
     "./verify": {
       "types": "./lib/verify.d.ts",
@@ -106,13 +97,16 @@
   },
   "peerDependencies": {
     "@tanstack/react-router": "^1.170.0",
-    "@tanstack/react-start": "^1.170.0"
+    "@tanstack/react-start": "^1.170.0",
+    "react": "catalog:"
   },
   "devDependencies": {
     "@bemedev/dev-utils": "catalog:",
     "@size-limit/file": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:",
     "size-limit": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
@@ -126,5 +120,8 @@
       "path": "lib/**/*.d.ts",
       "limit": "10kb"
     }
-  ]
+  ],
+  "dependencies": {
+    "valibot": "catalog:"
+  }
 }

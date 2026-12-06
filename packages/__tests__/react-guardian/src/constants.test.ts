@@ -1,6 +1,7 @@
 import {
   CODE_ENV,
   CODE_PARAM,
+  COOKIE_KEY,
   DEFAULT_REDIRECT,
   ENCRYPTION_ALGORITHM,
   ENCRYPTION_SECRET,
@@ -16,8 +17,9 @@ describe('constants', () => {
     expect(CODE_ENV).toBe('BEMEDEV_CODE_ENV');
   });
 
-  test('expose the session storage key', () => {
+  test('expose the storage keys', () => {
     expect(SESSION_KEY).toBe('bemedev:react-guardian:code');
+    expect(COOKIE_KEY).toBe('bemedev_react_guardian_code');
   });
 
   test('expose the query parameter names', () => {

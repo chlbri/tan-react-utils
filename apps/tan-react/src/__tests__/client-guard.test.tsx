@@ -2,15 +2,11 @@ import { isRedirect, redirect } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/test';
 
-const { reactGuardian } = vi.hoisted(() => ({ reactGuardian: vi.fn() }));
+const { guard } = vi.hoisted(() => ({ guard: vi.fn() }));
 
-vi.mock('@bemedev/react-guardian', async importOriginal => {
-  const actual = await importOriginal<typeof import('@bemedev/react-guardian')>();
+vi.mock('@bemedev/react-guardian', () => ({ createGuardian: () => ({ guard }) }));
 
-  return { ...actual, reactGuardian };
-});
-
-import { ClientGuard } from './components/ClientGuard';
+import { ClientGuard } from '../components/ClientGuard';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -22,29 +18,29 @@ afterEach(() => {
 
 describe('ClientGuard', () => {
   test('render the children once the session is verified', async () => {
-    reactGuardian.mockResolvedValue(undefined);
+    guard.mockResolvedValue(undefined);
     render(
-      <ClientGuard to='/connexion'>
+      <ClientGuard>
         <p>protected content</p>
       </ClientGuard>,
     );
 
     expect(screen.getByText('Checking your session…')).toBeDefined();
     expect(await screen.findByText('protected content')).toBeDefined();
-    expect(reactGuardian).toHaveBeenCalledWith('/connexion');
+    expect(guard).toHaveBeenCalledTimes(1);
   });
 
   test('keep the children hidden when the guard redirects', async () => {
     const error = redirect({ href: '/connexion' });
-    reactGuardian.mockRejectedValue(error);
+    guard.mockRejectedValue(error);
     render(
-      <ClientGuard to='/connexion'>
+      <ClientGuard>
         <p>protected content</p>
       </ClientGuard>,
     );
 
     await vi.waitFor(() => {
-      expect(reactGuardian).toHaveBeenCalledWith('/connexion');
+      expect(guard).toHaveBeenCalledTimes(1);
     });
     await new Promise(resolve => setTimeout(resolve, 0));
 
@@ -55,13 +51,13 @@ describe('ClientGuard', () => {
 
   test('ignore a rejected guard after unmount', async () => {
     let reject!: (error: unknown) => void;
-    reactGuardian.mockReturnValue(
+    guard.mockReturnValue(
       new Promise<void>((_, rejectPromise) => {
         reject = rejectPromise;
       }),
     );
     const { unmount } = render(
-      <ClientGuard to='/connexion'>
+      <ClientGuard>
         <p>protected content</p>
       </ClientGuard>,
     );

@@ -3,9 +3,7 @@ import { afterEach, describe, expect, test, vi } from 'vite-plus/test';
 
 import { ENV_NAME, SECRET } from './test-utils';
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
+afterEach(vi.unstubAllEnvs);
 
 describe('verifyCode', () => {
   test('accept every code when no code is configured', async () => {

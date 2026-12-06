@@ -19,8 +19,8 @@ function Home() {
       <h1>TanStack Start + React Guardian</h1>
       <p>
         A multi-page demo for <code>@bemedev/react-guardian</code>. Public pages are
-        open; protected pages call <code>reactGuardian('/connexion')</code> in their
-        layout <code>beforeLoad</code>.
+        open; protected pages call <code>createGuardian('/connexion')</code> and use
+        its <code>guard</code> method in their layout <code>beforeLoad</code>.
       </p>
 
       <section>

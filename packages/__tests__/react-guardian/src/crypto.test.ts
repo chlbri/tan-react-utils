@@ -1,4 +1,4 @@
-import { decryptCode, encryptCode } from '@bemedev/react-guardian/crypto';
+import { decryptCode, encryptCode, getCodec } from '@bemedev/react-guardian/crypto';
 import { afterEach, describe, expect, test, vi } from 'vite-plus/test';
 
 /** Encodes bytes the same way the library does, to craft invalid payloads. */
@@ -38,6 +38,25 @@ describe('encryptCode', () => {
     await expect(encryptCode('secret-code')).rejects.toThrow(
       '[react-guardian] Web Crypto is required to encrypt the session code.',
     );
+  });
+});
+
+describe('getCodec', () => {
+  test('fall back to the AES-GCM implementation', async () => {
+    const codec = getCodec();
+    const encrypted = await codec.encrypt('secret-code');
+
+    await expect(codec.decrypt(encrypted)).resolves.toBe('secret-code');
+  });
+
+  test('use custom synchronous codecs', async () => {
+    const codec = getCodec({
+      encrypt: code => `custom:${code}`,
+      decrypt: value => value.replace('custom:', ''),
+    });
+
+    await expect(codec.encrypt('secret-code')).resolves.toBe('custom:secret-code');
+    await expect(codec.decrypt('custom:secret-code')).resolves.toBe('secret-code');
   });
 });
 

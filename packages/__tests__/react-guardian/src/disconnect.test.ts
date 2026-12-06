@@ -1,4 +1,4 @@
-import { disconnect, getCode, isConnected, setCode } from '@bemedev/react-guardian';
+import { createGuardian } from '@bemedev/react-guardian';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/test';
 
 import { SECRET, resetBrowserSession } from './test-utils';
@@ -9,6 +9,8 @@ afterEach(resetBrowserSession);
 
 describe('disconnect', () => {
   test('clear the stored code', async () => {
+    const { disconnect, getCode, isConnected, setCode } =
+      createGuardian('/connexion');
     await setCode(SECRET);
 
     disconnect();
@@ -18,10 +20,11 @@ describe('disconnect', () => {
   });
 
   test('clear the stored code and navigate when a page is provided', async () => {
+    const { disconnect, getCode, setCode } = createGuardian('/connexion');
     await setCode(SECRET);
     const navigate = vi.fn();
 
-    disconnect({ redirectTo: '/connexion', navigate });
+    disconnect({ to: '/connexion', navigate });
 
     expect(await getCode()).toBeNull();
     expect(navigate).toHaveBeenCalledWith('/connexion');
@@ -35,12 +38,22 @@ describe('disconnect', () => {
       sessionStorage,
     });
 
-    disconnect({ redirectTo: '/connexion' });
+    createGuardian('/connexion').disconnect({ to: '/connexion' });
 
     expect(replace).toHaveBeenCalledWith('/connexion');
   });
 
+  test('resolve a relative target against from', async () => {
+    const { disconnect } = createGuardian('/connexion');
+    const navigate = vi.fn();
+
+    disconnect({ from: '/dashboard/settings', to: '../connexion', navigate });
+
+    expect(navigate).toHaveBeenCalledWith('/dashboard/connexion');
+  });
+
   test('do nothing when no page is provided', async () => {
+    const { disconnect, setCode } = createGuardian('/connexion');
     await setCode(SECRET);
     const replace = vi.fn();
     vi.stubGlobal('window', {
@@ -51,5 +64,14 @@ describe('disconnect', () => {
     disconnect();
 
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  test('clear a code stored in a cookie', async () => {
+    const guardian = createGuardian('/connexion', { path: '/' });
+    await guardian.setCode(SECRET);
+
+    guardian.disconnect();
+
+    await expect(guardian.getCode()).resolves.toBeNull();
   });
 });

@@ -1,10 +1,10 @@
-import { setCode } from '@bemedev/react-guardian';
+import { createGuardian } from '@bemedev/react-guardian';
 import { isRedirect } from '@tanstack/react-router';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/test';
 
-import { getRouter } from './router';
-import { Route as RootRoute } from './routes/__root';
-import { Route as ProtectedRoute } from './routes/_protected/route';
+import { getRouter } from '../router';
+import { Route as RootRoute } from '../routes/__root';
+import { Route as ProtectedRoute } from '../routes/_protected/route';
 import { ENV_NAME, SECRET, resetApp } from './test-utils';
 
 beforeEach(resetApp);
@@ -28,7 +28,7 @@ describe('root route', () => {
 describe('protected route', () => {
   test('accept a valid session', async () => {
     vi.stubEnv(ENV_NAME, SECRET);
-    await setCode(SECRET);
+    await createGuardian('/connexion').setCode(SECRET);
     const beforeLoad = ProtectedRoute.options
       .beforeLoad as unknown as () => Promise<void>;
 

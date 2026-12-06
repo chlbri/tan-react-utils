@@ -1,10 +1,19 @@
 /**
  * Public entry point of `@bemedev/react-guardian`.
  *
- * Re-exports the route guard, the connection helpers, the disconnection helper and the
- * session utilities.
+ * The only runtime export is {@linkcode createGuardian}. The guardian class and the
+ * option types are exported as types only.
  */
-export { connect, type ConnectOptions } from './connect';
-export { disconnect, type DisconnectOptions } from './disconnect';
-export { reactGuardian } from './guardian';
-export { clearCode, getCode, isConnected, setCode } from './session';
+export type { CookieOptions } from './browser';
+export type { Codec, CryptoOptions } from './crypto';
+export { createGuardian } from './guardian';
+export type {
+  ConnectOptions,
+  DisconnectOptions,
+  GuardFunction,
+  Guardian,
+  GuardianOptions,
+  GuardOptions,
+  PathOptions,
+} from './guardian';
+export type { GuardianStorage } from './session';

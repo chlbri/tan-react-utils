@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@bemedev/app": "catalog:",
+    "@bemedev/app-reactjs": "catalog:",
+    "@bemedev/hook-wrapper": "catalog:",
     "@bemedev/react-guardian": "workspace:^",
     "@tanstack/react-pacer": "catalog:",
     "@tanstack/react-router": "catalog:",
@@ -19,6 +21,7 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@bemedev/app-cli": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/react": "catalog:",
     "@testing-library/user-event": "catalog:",

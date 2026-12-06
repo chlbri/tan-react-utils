@@ -1,4 +1,9 @@
-import { CODE_ENV, OPEN_CODE, SESSION_KEY } from '@bemedev/react-guardian/constants';
+import {
+  CODE_ENV,
+  COOKIE_KEY,
+  OPEN_CODE,
+  SESSION_KEY,
+} from '@bemedev/react-guardian/constants';
 import type { AnyRedirect } from '@tanstack/react-router';
 import { isRedirect } from '@tanstack/react-router';
 import { vi } from 'vite-plus/test';
@@ -10,7 +15,7 @@ export const ENV_NAME = CODE_ENV;
 export const SECRET = 'secret-code';
 
 /** Value stored when the website has no access code configured. */
-export { OPEN_CODE, SESSION_KEY };
+export { COOKIE_KEY, OPEN_CODE, SESSION_KEY };
 
 /**
  * Runs a guard and captures the redirect it throws.
@@ -32,12 +37,18 @@ export async function catchRedirect(
 }
 
 /**
- * Resets the browser session between tests.
+ * Resets the browser storages between tests.
  */
 export function resetBrowserSession(): void {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   window.sessionStorage.clear();
+
+  for (const part of document.cookie.split(';')) {
+    const name = part.split('=')[0].trim();
+    if (name) document.cookie = `${name}=; Max-Age=0; Path=/`;
+  }
+
   window.history.replaceState({}, '', '/');
 }

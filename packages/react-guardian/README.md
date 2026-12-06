@@ -1,19 +1,20 @@
 # @bemedev/react-guardian
 
 Headless access gate for [TanStack Start](https://tanstack.com/start) React
-applications. Client websites are protected by an access code stored encrypted
-(AES-GCM) in `sessionStorage` and verified on the server against the
-`BEMEDEV_CODE_ENV` environment variable.
+applications. Client websites are protected by an access code encrypted with AES-GCM
+and verified on the server against the `BEMEDEV_CODE_ENV` environment variable. The
+encrypted code can be stored in `sessionStorage` or in a cookie.
 
-The package provides:
+The package exposes a single runtime export, `createGuardian`, which returns a
+guardian whose methods are bound arrow functions. The methods can therefore be
+destructured and called without their object:
 
-- `reactGuardian(to)` — guard a route and redirect disconnected visitors to the
-  connexion page.
-- `connect({ password })` — connect with a password.
-- `connect()` / `connect.seamless()` — connect without a password from the `code`
-  query parameter (seamless redirect).
-- `connect.withPassword(password)` — explicit password helper.
-- `disconnect()` — clear the session.
+```ts
+import { createGuardian } from '@bemedev/react-guardian';
+
+const { guard, connect, connectWithPassword, connectSeamless, disconnect } =
+  createGuardian('/connexion');
+```
 
 <br/>
 
@@ -50,34 +51,119 @@ export default defineConfig({
 
 <br/>
 
-## Guard a route
+## Create a guardian
 
-```tsx
-import { reactGuardian } from '@bemedev/react-guardian';
-import { createFileRoute } from '@tanstack/react-router';
+```ts
+createGuardian(redirectTo, options?)
+```
 
-export const Route = createFileRoute('/')({
-  beforeLoad: () => reactGuardian('/connexion'),
+- `redirectTo` — connexion page opened by the guard when the visitor is not
+  connected.
+- `options` — merged cookie attributes and custom `encrypt`/`decrypt` codecs. The
+  cookie backend is selected as soon as at least one cookie attribute is defined;
+  otherwise the code is stored in `sessionStorage`.
+
+### Session storage
+
+```ts
+const { guard } = createGuardian('/connexion');
+```
+
+The encrypted code is stored in `sessionStorage`.
+
+### Cookie storage
+
+```ts
+const { guard } = createGuardian('/connexion', {
+  maxAge: 60 * 60 * 24 * 7, // 7 days, in seconds
+  path: '/',
+  secure: true,
+  sameSite: 'lax',
 });
 ```
 
-When the code stored in `sessionStorage` is missing or invalid, the guard redirects
+The options object supports every `document.cookie` attribute:
+
+| Option        | Type                          | Description                                      |
+| ------------- | ----------------------------- | ------------------------------------------------ |
+| `expires`     | `Date`                        | Expiration date.                                 |
+| `maxAge`      | `number`                      | Lifetime in seconds.                             |
+| `domain`      | `string`                      | Cookie domain.                                   |
+| `path`        | `string`                      | Cookie path. Defaults to `/`.                    |
+| `secure`      | `boolean`                     | Send the cookie over HTTPS only.                 |
+| `httpOnly`    | `boolean`                     | Prevent client-side JavaScript access.           |
+| `sameSite`    | `'strict' \| 'lax' \| 'none'` | Same-site policy.                                |
+| `priority`    | `'low' \| 'medium' \| 'high'` | Priority hint.                                   |
+| `partitioned` | `boolean`                     | Partitioned (CHIPS) cookie.                      |
+| `encode`      | `(value: string) => string`   | Value encoder. Defaults to `encodeURIComponent`. |
+| `decode`      | `(value: string) => string`   | Value decoder. Defaults to `decodeURIComponent`. |
+
+### Custom encryption
+
+Pass custom `encrypt` and `decrypt` implementations in the options object. They must
+be provided together and receive and return strings, synchronously or asynchronously:
+
+```ts
+const { guard } = createGuardian('/connexion', {
+  encrypt: code => myEncrypt(code),
+  decrypt: value => myDecrypt(value),
+});
+```
+
+Custom codecs alone keep the `sessionStorage` backend. Add at least one cookie
+attribute to use the cookie backend with custom codecs:
+
+```ts
+const { guard } = createGuardian('/connexion', {
+  maxAge: 60 * 60 * 24 * 7,
+  encrypt: code => myEncrypt(code),
+  decrypt: value => myDecrypt(value),
+});
+```
+
+<br/>
+
+## Guard a route
+
+```tsx
+import { createGuardian } from '@bemedev/react-guardian';
+import { createFileRoute } from '@tanstack/react-router';
+
+const { guard } = createGuardian('/connexion');
+
+export const Route = createFileRoute('/')({ beforeLoad: () => guard() });
+```
+
+When the stored code is missing or invalid, the guard clears the store and redirects
 to `/connexion?redirect=<current-url>`. When it is valid, the requested page renders.
 
-`sessionStorage` only exists in the browser, so the guard returns early during server
-rendering. Protect server data with your own server checks as well.
+The guard also accepts an explicit connexion page:
+
+```ts
+await guard('/login');
+```
+
+Relative pages are resolved against a route with
+[`resolvePath`](https://tanstack.com/router/latest/docs/framework/react/api/router/resolvePathFunction):
+
+```ts
+await guard({ from: '/dashboard/settings', to: '../login' });
+// Redirects to /dashboard/login
+```
+
+`sessionStorage` and `document.cookie` only exist in the browser, so the guard
+returns early during server rendering. Protect server data with your own server
+checks as well.
 
 <br/>
 
 ## Connect with a password
 
-On the connexion page, verify the password entered by the visitor:
-
 ```tsx
-import { connect } from '@bemedev/react-guardian';
+const { connectWithPassword } = createGuardian('/connexion');
 
 async function onSubmit(password: string) {
-  const connected = await connect.withPassword(password, { redirectTo: '/' });
+  const connected = await connectWithPassword(password, { to: '/' });
 
   if (!connected) {
     // Show an error message.
@@ -85,9 +171,10 @@ async function onSubmit(password: string) {
 }
 ```
 
-The password is verified on the server, stored in `sessionStorage`, and the visitor
-is sent to `redirectTo`. You can also read the page to open from the `redirect` query
-parameter by omitting `redirectTo`.
+The password is verified on the server, stored with the configured backend, and the
+visitor is sent to `to`. You can also read the page to open from the `redirect` query
+parameter by omitting `to`. When `from` is provided, a relative `to` is resolved
+against it.
 
 <br/>
 
@@ -96,74 +183,62 @@ parameter by omitting `redirectTo`.
 When the connexion page sends the visitor back with a `code` query parameter, connect
 seamlessly:
 
-```tsx
-import { connect } from '@bemedev/react-guardian';
-
-await connect.seamless();
-// Reads /?code=<code>&redirect=<page>, verifies the code on the server,
-// stores it in sessionStorage, and opens <page>.
-```
-
-`connect()` behaves the same way when no `password` is provided:
-
 ```ts
-await connect({ redirectTo: '/dashboard' });
+const { connectSeamless } = createGuardian('/connexion');
+
+await connectSeamless();
+// Reads /?code=<code>&redirect=<page>, verifies the code on the server,
+// stores it, and opens <page>.
 ```
+
+`connect(password?, options?)` combines both variants: pass a password to verify it,
+or omit it to read the `code` query parameter.
 
 <br/>
 
 ## Disconnect
 
 ```ts
-import { disconnect } from '@bemedev/react-guardian';
+const { disconnect } = createGuardian('/connexion');
 
-disconnect({ redirectTo: '/connexion' });
+disconnect({ to: '/connexion' });
 ```
 
-This clears the code from `sessionStorage` and optionally opens a page.
+This clears the stored code and optionally opens a page. As for the other methods, a
+relative `to` is resolved against `from` when it is provided.
 
 <br/>
 
 ## API
 
-### `reactGuardian(to)`
+The guardian exposes the following bound methods:
 
-Verifies the session code on the server. Redirects to `to` when the visitor is not
-connected. `to` can be an internal route or an absolute URL.
+| Method                                    | Description                                                     |
+| ----------------------------------------- | --------------------------------------------------------------- |
+| `guard(to?)`                              | Verifies the stored code, redirects when it is missing/invalid. |
+| `connect(password?, options?)`            | Connects with a password or from the `code` query parameter.    |
+| `connectWithPassword(password, options?)` | Password variant of `connect`.                                  |
+| `connectSeamless(options?)`               | Seamless variant of `connect`.                                  |
+| `disconnect(options?)`                    | Clears the code and optionally navigates.                       |
+| `getCode()`                               | Decrypted code, or `null`.                                      |
+| `setCode(code)`                           | Encrypts and stores a code.                                     |
+| `isConnected()`                           | Whether a code is stored.                                       |
+| `clearCode()`                             | Removes the stored code.                                        |
 
-### `connect(options?)`
+Options:
 
-- `options.password` — Password variant. Verified on the server.
-- `options.redirectTo` — Page to open after a successful connection. Defaults to the
-  `redirect` query parameter, then `/`.
-- `options.navigate` — Navigation implementation. Defaults to
-  `window.location.replace`.
+- `guard` accepts `to`, or `{ to, from? }`.
+- `connect` / `connectWithPassword` / `connectSeamless` accept
+  `{ to?, from?, navigate? }`.
+- `disconnect` accepts `{ to?, from?, navigate? }`.
+- `navigate` defaults to `window.location.replace`.
+- A relative `to` is resolved against `from` with TanStack Router's `resolvePath`.
 
-Returns `true` when connected, `false` otherwise.
+<br/>
 
-### `connect.withPassword(password, options?)`
+## Subpath exports
 
-Password variant of `connect`.
-
-### `connect.seamless(options?)`
-
-Seamless variant of `connect`. Reads the code from the `code` query parameter.
-
-### `disconnect(options?)`
-
-Clears the session code. `options.redirectTo` optionally opens a page, and
-`options.navigate` overrides navigation.
-
-### Session helpers
-
-- `getCode()` — decrypted code from `sessionStorage`, or `null`.
-- `isConnected()` — whether a valid code is stored.
-- `setCode(code)` — encrypt with AES-GCM and persist the code.
-- `clearCode()` — remove the code.
-
-### Subpath exports
-
-Every module is published as its own entry point:
+Every module is also published as its own entry point:
 
 ```ts
 import { SESSION_KEY } from '@bemedev/react-guardian/constants';
@@ -171,8 +246,8 @@ import { encryptCode } from '@bemedev/react-guardian/crypto';
 import { readEnv } from '@bemedev/react-guardian/env';
 ```
 
-The available subpaths are `browser`, `connect`, `constants`, `crypto`, `disconnect`,
-`env`, `guardian`, `session` and `verify`.
+The available subpaths are `browser`, `constants`, `crypto`, `env`, `guardian`,
+`session` and `verify`.
 
 <br/>
 
