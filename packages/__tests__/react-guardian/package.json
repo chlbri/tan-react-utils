@@ -17,6 +17,7 @@
     "@bemedev/react-guardian": "workspace:^",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
+    "@testing-library/react": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "jsdom": "catalog:",
