@@ -132,7 +132,7 @@ export function readCookie(name: string): string | undefined {
 }
 
 /**
- * Serializes the cookie attributes accepted by {@linkcode CookieOptions}.
+ * Serializes the cookie attributes accepted by type {@linkcode CookieOptions}.
  *
  * @param options - Cookie attributes.
  *

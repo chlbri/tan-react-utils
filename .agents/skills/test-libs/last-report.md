@@ -1,8 +1,8 @@
 # Test libraries — last report
 
-Generated: 2026-12-06T01:39:01.325Z
+Generated: 2026-12-07T14:53:52.036Z
 
-Results directory: `/tmp/test-libs-react-guardian-20261206`
+Results directory: `/tmp/test-libs-Dj0Om9`
 
 **Summary:** 1 libraries · 0 PASS · 1 PASS_WITH_WARNINGS · 0 FAIL
 

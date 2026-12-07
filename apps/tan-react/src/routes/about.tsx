@@ -1,5 +1,10 @@
 import { FileRoutesByPath, Link, createFileRoute } from '@tanstack/react-router';
 
+/**
+ * String keys of the generated interface {@linkcode FileRoutesByPath} route map.
+ *
+ * The `infer K extends string` constraint discards every non-string key.
+ */
 export type TT = keyof FileRoutesByPath extends infer K extends string ? K : never;
 
 /**

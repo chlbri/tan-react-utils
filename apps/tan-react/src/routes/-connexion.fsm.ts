@@ -1,5 +1,11 @@
 import { createMachine, type } from '@bemedev/app';
 
+/**
+ * Connexion form state machine tracking the pending request and its error.
+ *
+ * The `CONNECT` event toggles `pending` around the `connect` action, while `RESET`
+ * clears the current error.
+ */
 export default createMachine(
   '-connexion',
   {

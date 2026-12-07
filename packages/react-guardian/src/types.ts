@@ -12,9 +12,9 @@ export type Cast<T, U> = T extends U ? T : U;
 /**
  * Union of absolute paths accepted by the registered TanStack Router.
  *
- * Passing `'/'` as the `TFrom` argument to {@linkcode AbsoluteToPath} removes
- * the relative `.`/`..` entries and keeps only the absolute `to` paths. The
- * union is generated from the route tree and normalizes its entries:
+ * Passing `'/'` as the `TFrom` argument to the type {@linkcode AbsoluteToPath}
+ * removes the relative `.`/`..` entries and keeps only the absolute `to` paths.
+ * The union is generated from the route tree and normalizes its entries:
  *
  * - Pathless layout segments (`_pathlessLayout`) and their route IDs are
  *   stripped, so `_pathlessLayout.a` becomes `/a`.

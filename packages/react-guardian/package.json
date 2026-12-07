@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/react-guardian",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Headless TanStack Start guard that redirects visitors to the Bemedev connexion page.",
   "keywords": [
     "bemedev",

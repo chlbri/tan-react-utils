@@ -4,8 +4,8 @@ import type { CookieOptions } from './browser';
 import type { CryptoOptions } from './crypto';
 
 /**
- * Options accepted by {@linkcode createGuardian} and the {@linkcode Guardian}
- * constructor.
+ * Options accepted by {@linkcode createGuardian} and the constructor of the class
+ * {@linkcode Guardian}.
  *
  * Cookie attributes and custom codecs are merged into a single object. Custom
  * codecs must provide both `encrypt` and `decrypt`.

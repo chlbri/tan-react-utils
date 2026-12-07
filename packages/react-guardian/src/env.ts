@@ -1,4 +1,8 @@
-/** A simple record of environment variables. */
+/**
+ * Record of environment variables provided by a runtime or a bundler.
+ *
+ * A value is `undefined` when the variable is not defined in that source.
+ */
 type EnvRecord = Record<string, string | undefined>;
 
 /**

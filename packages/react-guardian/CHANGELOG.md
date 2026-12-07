@@ -3,6 +3,30 @@
 <details>
 <summary>
 
+## **[0.3.1] - 07/12/2026** => _14:51_
+
+</summary>
+
+- ✨ Accept several access codes: every `BEMEDEV_CODE_ENV*` variable is read and a
+  code is valid when it matches any configured value
+- ✨ Add `readEnvs(prefix, sources?)` to `./env`, returning every non-empty variable
+  sharing a prefix and de-duplicating equal values
+- 🩹 Make the environment sources configurable, reading `process.env` first and
+  `import.meta.env` second
+- 🛡️ Wrap the server verification in `createServerOnlyFn`
+- 📦 Keep the TanStack Start/Router types external in the bundled declarations,
+  removing the inlined type graph from `verify.d.ts`
+- 📝 Complete the JSDoc of the public API and the example app
+- 🧪 Cover the environment reader, `useAllowed`, `useCode`, `useConnected` and
+  `verify` with tests
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[0.2.0] - 06/12/2026** => _01:37_
 
 </summary>
