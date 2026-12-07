@@ -1,4 +1,4 @@
-/** Name of the `.env` variable holding the expected access code. */
+/** Prefix of the `.env` variables holding accepted access codes. */
 export const CODE_ENV = 'BEMEDEV_CODE_ENV';
 
 /** Key used to persist the access code in `sessionStorage`. */

@@ -2,8 +2,8 @@
 
 Headless access gate for [TanStack Start](https://tanstack.com/start) React
 applications. Client websites are protected by an access code encrypted with AES-GCM
-and verified on the server against the `BEMEDEV_CODE_ENV` environment variable. The
-encrypted code can be stored in `sessionStorage` or in a cookie.
+and verified on the server against one or more `BEMEDEV_CODE_ENV*` environment
+variables. The encrypted code can be stored in `sessionStorage` or in a cookie.
 
 The package exposes a single runtime export, `createGuardian`, which returns a
 guardian whose methods are bound arrow functions. The methods can therefore be
@@ -28,14 +28,17 @@ pnpm add @bemedev/react-guardian
 
 ## Configuration
 
-Add the expected access code to `.env`. It stays on the server:
+Add one or more expected access codes to `.env`. They stay on the server, and every
+variable whose name starts with `BEMEDEV_CODE_ENV` is accepted:
 
 ```bash
 BEMEDEV_CODE_ENV=my-secret-code
+BEMEDEV_CODE_ENV_PREVIEW=preview-code
 ```
 
-When `BEMEDEV_CODE_ENV` is missing or empty, the website is considered open and every
-visitor is accepted.
+A visitor is accepted when the submitted code matches any configured value. When no
+`BEMEDEV_CODE_ENV*` variable exists, or when every value is empty, the website is
+considered open and every visitor is accepted.
 
 The server function must be transformed by the TanStack Start Vite plugin. When the
 library is consumed from `node_modules`, exclude it from dependency pre-bundling in
@@ -282,7 +285,7 @@ Every module is also published as its own entry point:
 ```ts
 import { SESSION_KEY } from '@bemedev/react-guardian/constants';
 import { encryptCode } from '@bemedev/react-guardian/crypto';
-import { readEnv } from '@bemedev/react-guardian/env';
+import { readEnv, readEnvs } from '@bemedev/react-guardian/env';
 ```
 
 The available subpaths are `browser`, `constants`, `crypto`, `env`, `guardian`,

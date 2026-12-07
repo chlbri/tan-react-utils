@@ -29,6 +29,7 @@ vi.mock('@tanstack/react-start', () => {
 
       return builder;
     },
+    createServerOnlyFn: (fn: unknown) => fn,
   };
 });
 

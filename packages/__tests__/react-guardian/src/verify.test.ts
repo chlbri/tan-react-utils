@@ -29,4 +29,21 @@ describe('verifyCode', () => {
 
     await expect(verifyCode({ data: 'wrong' })).resolves.toBe(false);
   });
+
+  test('accept any of the configured codes', async () => {
+    vi.stubEnv(`${ENV_NAME}_A`, SECRET);
+    vi.stubEnv(`${ENV_NAME}_B`, 'second-code');
+
+    await expect(verifyCode({ data: SECRET })).resolves.toBe(true);
+    await expect(verifyCode({ data: 'second-code' })).resolves.toBe(true);
+    await expect(verifyCode({ data: 'wrong' })).resolves.toBe(false);
+  });
+
+  test('ignore empty variables when another code is configured', async () => {
+    vi.stubEnv(ENV_NAME, '');
+    vi.stubEnv(`${ENV_NAME}_B`, SECRET);
+
+    await expect(verifyCode({ data: SECRET })).resolves.toBe(true);
+    await expect(verifyCode({ data: 'wrong' })).resolves.toBe(false);
+  });
 });
