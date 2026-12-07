@@ -38,24 +38,30 @@ export function readEnv(name: string): string | undefined {
 /**
  * Reads every non-empty environment variable whose name starts with a prefix.
  *
- * `process.env` takes precedence over `import.meta.env` for a given name, and equal
- * values declared by several variables are returned only once.
+ * Sources are read in order, so `process.env` takes precedence over
+ * `import.meta.env` for a given name. Equal values declared by several variables
+ * are returned only once.
  *
  * @param prefix - Prefix shared by the environment variable names.
+ * @param sources - Environment records to read, in priority order. Defaults to the
+ *   Node.js runtime and the bundler-provided record.
  *
  * @returns The distinct non-empty values, in declaration order.
  */
-export function readEnvs(prefix: string): string[] {
-  const names = new Set([
-    ...Object.keys(getProcessEnv() ?? {}),
-    ...Object.keys(getViteEnv() ?? {}),
-  ]);
+export function readEnvs(
+  prefix: string,
+  sources: readonly (EnvRecord | undefined)[] = [getProcessEnv(), getViteEnv()],
+): string[] {
+  const names = new Set(sources.flatMap(source => Object.keys(source ?? {})));
   const values = new Set<string>();
 
   for (const name of names) {
     if (!name.startsWith(prefix)) continue;
 
-    const value = readEnv(name);
+    const value = sources.reduce<string | undefined>(
+      (found, source) => found ?? source?.[name],
+      undefined,
+    );
     if (value) values.add(value);
   }
 

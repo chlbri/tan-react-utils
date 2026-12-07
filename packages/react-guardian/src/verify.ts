@@ -4,6 +4,11 @@ import { CODE_ENV } from './constants';
 import { readEnvs } from './env';
 
 /**
+ * Callable signature of the server function returned by {@linkcode verifyCode}.
+ */
+export type VerifyCode = (options: { data: string }) => Promise<boolean>;
+
+/**
  * Verifies an access code on the server.
  *
  * The expected codes are read from every server-only `BEMEDEV_CODE_ENV*` environment
@@ -23,6 +28,6 @@ const verifyCodeOnServer = createServerOnlyFn((code: string): boolean => {
   return expected.includes(code);
 });
 
-export const verifyCode = createServerFn({ method: 'POST' })
+export const verifyCode: VerifyCode = createServerFn({ method: 'POST' })
   .validator((code: string) => code)
   .handler(async ({ data }) => verifyCodeOnServer(data));

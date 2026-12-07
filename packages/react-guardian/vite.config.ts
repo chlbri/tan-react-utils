@@ -18,6 +18,13 @@ export default defineConfig({
     sourcemap: true,
     dts: true,
     clean: true,
+    deps: {
+      // Keep TanStack types external in declaration files. Without this, the
+      // dts bundler inlines the whole TanStack Start/Router type graph into
+      // verify.d.ts (~150 KB) to describe a single exported function.
+      neverBundle: ['@tanstack/react-start', '@tanstack/react-router'],
+      dts: { neverBundle: ['@tanstack/react-start', '@tanstack/react-router'] },
+    },
     fixedExtension: false,
     nodeProtocol: 'strip',
     platform: 'node',

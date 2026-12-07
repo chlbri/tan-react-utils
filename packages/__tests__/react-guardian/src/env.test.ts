@@ -10,6 +10,7 @@ const PREFIX = 'BEMEDEV_MULTI_TEST_ENV';
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 describe('readEnv', () => {
@@ -75,5 +76,22 @@ describe('readEnvs', () => {
 
   test('return an empty array when nothing matches', () => {
     expect(readEnvs(PREFIX)).toEqual([]);
+  });
+
+  test('read import.meta.env when process.env is unavailable', () => {
+    vi.stubGlobal('process', undefined);
+
+    expect(readEnvs('MODE')).toEqual(['test']);
+  });
+
+  test('read from a later source when an earlier one is missing', () => {
+    const name = `${PREFIX}_A`;
+    const sources = [undefined, { [name]: 'first' }];
+
+    expect(readEnvs(PREFIX, sources)).toEqual(['first']);
+  });
+
+  test('return an empty array when no source is available', () => {
+    expect(readEnvs(PREFIX, [undefined, undefined])).toEqual([]);
   });
 });
